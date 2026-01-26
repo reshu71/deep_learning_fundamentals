@@ -56,9 +56,23 @@ class Value:
     
     def __radd__(self, other):
         return self + other
-
-
     
+    def relu(self):
+        x = self.data
+        if x > 0:
+            out = Value(x,(self,),'reLU')
+        else:
+            out = Value(0,(self,),'reLU')
+        
+        def _backward():
+            if x>0:
+                self.grad+=out.grad*1.0 
+            else :
+                self.grad+= 0.0
+        out._backward = _backward
+
+        return out
+
     def tanh(self):
         x = self.data
         t = (np.exp(2*x)-1)/(np.exp(2*x)+1)
